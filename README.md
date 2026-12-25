@@ -67,7 +67,7 @@ Held-out test set of 86 images (64 positive, 22 negative), from [`reports/model_
 | F1 score | 0.992 |
 | ROC AUC | 1.00 |
 
-The test set is small, so treat these numbers as a proof of concept rather than clinical performance.
+> ⚠️ **These numbers overstate how well the model detects sickle cells.** The positive images used for training and testing have annotation boxes drawn on them, and the negative images do not, so the model largely learned to spot the boxes. In a check of the saved ResNet50 model on 147 random images from each folder, it flagged 98.6% of positives with boxes, but only 29.9% of positives without boxes (1.4% of negatives). It needs retraining on the `Positive/Unlabelled` images before these results mean anything clinically.
 
 ## 📝 License
 This project is licensed under the MIT License.
