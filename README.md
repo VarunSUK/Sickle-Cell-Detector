@@ -1,4 +1,3 @@
-<<<<<<< HEAD
 # Sickle Cell Disease Detection Using Deep Learning
 
 ## 🧬 Project Overview
@@ -57,14 +56,24 @@ We experiment with:
 - Class imbalance handling
 
 ## 📈 Results
-[Summary of model performance and key findings]
+Held-out test set of 86 images (64 positive, 22 negative), from [`reports/model_metrics.json`](reports/model_metrics.json):
+
+| Metric | Value |
+|---|---|
+| Accuracy | 98.8% |
+| Sensitivity (recall) | 98.4% |
+| Specificity | 100% |
+| Precision | 100% |
+| F1 score | 0.992 |
+| ROC AUC | 1.00 |
+
+The test set is small, so treat these numbers as a proof of concept rather than clinical performance.
 
 ## 📝 License
-This project is licensed under the MIT License - see the [LICENSE](LICENSE) file for details.
+This project is licensed under the MIT License.
 
 ## 🙏 Acknowledgments
 - Florence Tushabe, Samuel Mwesige, Kasule Vicent, Emmanuel Othieno, Sarah Musani, and team  
 - Michigan Medicine — for commissioning and supporting this project  
 - Kaggle dataset contributors  
 - Soroti University and Kumi Hospital for image collection
-=======
