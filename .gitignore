@@ -45,3 +45,7 @@ Thumbs.db
 # Project specific
 reports/figures/*
 !reports/figures/.gitkeep
+
+# Trained models are too large for git
+models/*.h5
+models/*.keras

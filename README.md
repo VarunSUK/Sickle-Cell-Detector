@@ -45,29 +45,39 @@ sickle_cell_detection/
 
 ## 📊 Dataset
 The dataset consists of microscopic blood smear images from Uganda, available on Kaggle. It contains:
-- Positive (sickled) cells: 844 images
+- Positive (sickled) cells: 844 images (422 photos, each with and without annotation boxes)
 - Negative (healthy) cells: 147 images
 
 ## 🤖 Model Development
-We experiment with:
-- Custom CNN architectures
-- Transfer learning with pre-trained models (MobileNetV2, ResNet50)
-- Data augmentation techniques
-- Class imbalance handling
+- Transfer learning with a pre-trained ResNet50
+- Photos cropped to the centre of the slide, in four rotations
+- Class weighting for the imbalance between positive and negative photos
+- Settings chosen by cross-validation, with a separate held-out test set
+- Grad-CAM heatmaps to show which areas drive a prediction
 
 ## 📈 Results
-Held-out test set of 86 images (64 positive, 22 negative), from [`reports/model_metrics.json`](reports/model_metrics.json):
+The model is a ResNet50 (pre-trained on ImageNet) with a logistic classifier. It uses photos **without** annotation boxes, cropped to the centre of the slide. It was tested on 108 held-out photos (79 positive, 29 negative), with near-duplicates of training photos kept out of the test set. Full numbers are in [`reports/model_metrics.json`](reports/model_metrics.json).
 
-| Metric | Value |
-|---|---|
-| Accuracy | 98.8% |
-| Sensitivity (recall) | 98.4% |
-| Specificity | 100% |
-| Precision | 100% |
-| F1 score | 0.992 |
-| ROC AUC | 1.00 |
+| Metric | Value | 95% interval |
+|---|---|---|
+| Accuracy | 94.4% | 88.4% to 97.4% |
+| Sensitivity (recall) | 93.7% | 86.0% to 97.3% |
+| Specificity | 96.6% | 82.8% to 99.4% |
+| Precision | 98.7% | 92.8% to 99.8% |
+| F1 score | 0.961 | 0.927 to 0.987 |
+| ROC AUC | 0.993 | 0.981 to 1.000 |
 
-> ⚠️ **These numbers overstate how well the model detects sickle cells.** The positive images used for training and testing have annotation boxes drawn on them, and the negative images do not, so the model largely learned to spot the boxes. In a check of the saved ResNet50 model on 147 random images from each folder, it flagged 98.6% of positives with boxes, but only 29.9% of positives without boxes (1.4% of negatives). It needs retraining on the `Positive/Unlabelled` images before these results mean anything clinically.
+Five-fold cross-validation on the 461 training photos gives a ROC AUC of 0.984 and a balanced accuracy of 93.9%.
+
+### Why this replaced the earlier 98.8% result
+The first model was trained on positive photos with boxes drawn around the sickled cells, and it learned to spot the boxes. It flagged 98.6% of positives with boxes but only 29.9% without. The new model finds 93.7% of positives without boxes. The older `*training_history.json` and `*training_log.csv` files in `reports/` belong to the earlier models.
+
+### ⚠️ Limits
+- **The photos give away more than cell shape.** Even with the cells blurred into blobs, a classifier reaches a ROC AUC of 0.96, so cell density, staining or slide background may be helping. The scores do not prove that the model recognises sickled cells.
+- **No patient information.** Photos of the same patient or slide could be in both the training and test sets.
+- **One small dataset.** The model has not been tested anywhere else. This is a proof of concept, not a diagnostic tool.
+
+The trained model is not stored in this repository. Run notebook 2 to create `models/resnet50_unboxed.h5`.
 
 ## 📝 License
 This project is licensed under the MIT License.
