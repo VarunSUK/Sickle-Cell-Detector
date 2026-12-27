@@ -21,8 +21,6 @@ The model was tested on 108 photos it had never seen (79 positive, 29 negative).
 | F1 score | 0.961 | 0.927 to 0.987 |
 | ROC AUC | 0.993 | 0.981 to 1.000 |
 
-Five-fold cross-validation on the 461 training photos gives a ROC AUC of 0.984 and a balanced accuracy of 93.9%.
-
 ![Confusion matrix, ROC curve and precision-recall curve on the held-out photos](docs/evaluation.png)
 
 Five-fold cross-validation on the 461 training photos gives a ROC AUC of 0.984 and a balanced accuracy of 93.9%. Full numbers are in [`reports/model_metrics.json`](reports/model_metrics.json).
@@ -32,7 +30,7 @@ The first model was trained on positive photos with boxes drawn around the sickl
 
 ![The heatmap sits almost exactly on the drawn box](docs/gradcam-boxed.png)
 
-*When a photo has a box, the attention goes straight to it.*
+*The current model on the same photo with its box left in. A box still draws its attention, which is why photos with boxes are not used for training or testing.*
 
 The older `*training_history.json` and `*training_log.csv` files in `reports/` belong to the earlier models.
 
