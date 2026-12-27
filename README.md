@@ -1,62 +1,16 @@
-# Sickle Cell Disease Detection Using Deep Learning
+# Sickle Cell Disease Detection
 
-## 🧬 Project Overview
-This project applies deep learning to automate the detection of Sickle Cell Disease (SCD) from microscopic blood smear images, aiming to improve diagnostic accessibility in low-resource settings.
+A deep learning model that classifies microscope photos of blood smears as showing sickle cell disease or not, with heatmaps of what it looks at and an honest account of where it could be misled.
 
-## 🎯 Project Goals
-- Develop a deep learning model to classify red blood cells as healthy or sickled
-- Achieve high accuracy in detection while maintaining interpretability
-- Create a solution that can be deployed in resource-constrained environments
+> **Not a diagnostic tool.** This is a proof of concept, tested on one small dataset. See [Limits](#limits).
 
-## 🗂️ Project Structure
-```
-sickle_cell_detection/
-├── config/               # Configuration files
-├── data/                 # Dataset (not versioned)
-│   ├── raw/             # Original data
-│   └── processed/       # Processed data
-├── notebooks/           # Jupyter notebooks for EDA and prototyping
-├── reports/             # Generated analysis and figures
-│   └── figures/
-├── src/                 # Source code
-│   ├── data/           # Data loading and preprocessing
-│   ├── models/         # Model architectures
-│   └── utils/          # Utility functions
-└── requirements.txt    # Python dependencies
-```
+![The same photo with the model's heatmap laid over it](docs/gradcam-unboxed.png)
 
-## 🚀 Getting Started
+*A held-out positive photo, the Grad-CAM heatmap, and the two combined. Warmer areas influenced the prediction more.*
 
-### Prerequisites
-- Python 3.8+
-- pip
+## Results
 
-### Installation
-1. Clone the repository
-2. Create a virtual environment:
-   ```bash
-   python -m venv venv
-   source venv/bin/activate  # On Windows: venv\Scripts\activate
-   ```
-3. Install dependencies:
-   ```bash
-   pip install -r requirements.txt
-   ```
-
-## 📊 Dataset
-The dataset consists of microscopic blood smear images from Uganda, available on Kaggle. It contains:
-- Positive (sickled) cells: 844 images (422 photos, each with and without annotation boxes)
-- Negative (healthy) cells: 147 images
-
-## 🤖 Model Development
-- Transfer learning with a pre-trained ResNet50
-- Photos cropped to the centre of the slide, in four rotations
-- Class weighting for the imbalance between positive and negative photos
-- Settings chosen by cross-validation, with a separate held-out test set
-- Grad-CAM heatmaps to show which areas drive a prediction
-
-## 📈 Results
-The model is a ResNet50 (pre-trained on ImageNet) with a logistic classifier. It uses photos **without** annotation boxes, cropped to the centre of the slide. It was tested on 108 held-out photos (79 positive, 29 negative), with near-duplicates of training photos kept out of the test set. Full numbers are in [`reports/model_metrics.json`](reports/model_metrics.json).
+The model was tested on 108 photos it had never seen (79 positive, 29 negative). Near-duplicates of training photos were kept out of the test set.
 
 | Metric | Value | 95% interval |
 |---|---|---|
@@ -69,21 +23,71 @@ The model is a ResNet50 (pre-trained on ImageNet) with a logistic classifier. It
 
 Five-fold cross-validation on the 461 training photos gives a ROC AUC of 0.984 and a balanced accuracy of 93.9%.
 
-### Why this replaced the earlier 98.8% result
-The first model was trained on positive photos with boxes drawn around the sickled cells, and it learned to spot the boxes. It flagged 98.6% of positives with boxes but only 29.9% without. The new model finds 93.7% of positives without boxes. The older `*training_history.json` and `*training_log.csv` files in `reports/` belong to the earlier models.
+![Confusion matrix, ROC curve and precision-recall curve on the held-out photos](docs/evaluation.png)
 
-### ⚠️ Limits
+Five-fold cross-validation on the 461 training photos gives a ROC AUC of 0.984 and a balanced accuracy of 93.9%. Full numbers are in [`reports/model_metrics.json`](reports/model_metrics.json).
+
+## Why this replaced an earlier 98.8% result
+The first model was trained on positive photos with boxes drawn around the sickled cells, and it learned to spot the boxes. It flagged 98.6% of positives with boxes but only 29.9% without. The new model finds 93.7% of positives without boxes.
+
+![The heatmap sits almost exactly on the drawn box](docs/gradcam-boxed.png)
+
+*When a photo has a box, the attention goes straight to it.*
+
+The older `*training_history.json` and `*training_log.csv` files in `reports/` belong to the earlier models.
+
+## Limits
 - **The photos give away more than cell shape.** Even with the cells blurred into blobs, a classifier reaches a ROC AUC of 0.96, so cell density, staining or slide background may be helping. The scores do not prove that the model recognises sickled cells.
 - **No patient information.** Photos of the same patient or slide could be in both the training and test sets.
 - **One small dataset.** The model has not been tested anywhere else. This is a proof of concept, not a diagnostic tool.
 
-The trained model is not stored in this repository. Run notebook 2 to create `models/resnet50_unboxed.h5`.
+## How it works
 
-## 📝 License
-This project is licensed under the MIT License.
+1. Use only photos **without** annotation boxes, cropped to the centre of the slide, in four rotations.
+2. Group near-duplicate photos, then split into training and test sets so that no group is in both.
+3. Turn each photo into features with a ResNet50 pre-trained on ImageNet.
+4. Fit a logistic classifier on those features, weighted for the imbalance between positive and negative photos, with settings chosen by cross-validation.
+5. Check the held-out photos once, and use Grad-CAM to see which areas drive the predictions.
 
-## 🙏 Acknowledgments
+## Explore the notebooks
+
+| Notebook | Contents |
+|---|---|
+| [1. Data exploration](notebooks/1_Data_Exploration_and_Preprocessing/Data_Exploration_and_Preprocessing.ipynb) | The photos and the class balance |
+| [2. Model training](notebooks/2_Model_Training_Baseline_and_TransferLearning/Model_Training_Baseline_and_TransferLearning.ipynb) | Duplicate-safe split, cross-validation and training |
+| [3. Evaluation](notebooks/3_Evaluation_and_ConfusionMatrix/Evaluation_and_ConfusionMatrix.ipynb) | Results on the held-out photos, with intervals |
+| [4. Grad-CAM](notebooks/4_GradCAM_Visualization/GradCAM_Visualization.ipynb) | Heatmaps of what drives each prediction |
+
+`notebooks/archive/` holds two early drafts, kept for reference.
+
+## Run it
+
+You need Python 3.10 to 3.12.
+
+```bash
+git clone https://github.com/VarunSUK/Sickle-Cell-Detector.git
+cd Sickle-Cell-Detector
+python -m venv venv
+source venv/bin/activate        # Windows: venv\Scripts\activate
+pip install -r requirements.txt
+jupyter notebook
+```
+
+Run notebook 2 first. It creates `models/resnet50_unboxed.h5`, which notebooks 3 and 4 need. The trained model is too large to store here.
+
+## Data
+
+The photos are in `Data/` and come from the [Sickle Cell Disease Dataset](https://www.kaggle.com/datasets/florencetushabe/sickle-cell-disease-dataset) collected in Uganda:
+
+- **Positive:** 844 images, which are 422 photos, each with and without annotation boxes
+- **Negative:** 147 photos
+
+## Acknowledgments
 - Florence Tushabe, Samuel Mwesige, Kasule Vicent, Emmanuel Othieno, Sarah Musani, and team  
 - Michigan Medicine — for commissioning and supporting this project  
 - Kaggle dataset contributors  
 - Soroti University and Kumi Hospital for image collection
+
+## License
+
+The code is released under the [MIT License](LICENSE). The photos belong to the creators of the dataset.
